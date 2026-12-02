@@ -54,12 +54,15 @@ public class MainActivity extends Activity {
         root.addView(b,p);
         b.setOnClickListener(v -> r.run());
     }
+    }void home() {
+    setup("⚽ دوري شهداء الوحدة");
 
-    void home() {
-        setup("⚽ دوري شهداء الوحدة");
-        root.addView(label("إدارة الدوري والفرق",18,Color.WHITE));
-        button("👕 إدارة الفرق", () -> manageTeams());
-    }
+    root.addView(label("إدارة الدوري والفرق",18,Color.WHITE));
+
+    button("👕 إدارة الفرق", () -> manageTeams());
+
+    button("🧑 إدارة اللاعبين", () -> managePlayers());
+}
 
     void manageTeams() {
         setup("إدارة الفرق");
