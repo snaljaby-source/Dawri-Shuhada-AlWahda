@@ -1,176 +1,172 @@
-
 package com.shuhada.dawri;
 
-import android.app.Activity;
-import android.os.Bundle;
+import android.app.*;
+import android.os.*;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
-import android.view.Gravity;
+import android.view.*;
 import android.widget.*;
-import java.util.ArrayList;
+import android.content.*;
+import java.util.*;
 
 public class MainActivity extends Activity {
 
-    LinearLayout root;
+    LinearLayout layout;
     ArrayList<String> teams = new ArrayList<>();
     ArrayList<String> players = new ArrayList<>();
-    int navy = Color.rgb(13,23,43);
-    int green = Color.rgb(0,190,125);
+    SharedPreferences prefs;
 
-    GradientDrawable bg(int color) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(20);
-        return d;
-    }
+    int navy = Color.rgb(15, 27, 48);
+    int green = Color.rgb(30, 160, 90);
 
-    TextView label(String s,int size,int color) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
-        return t;
+    @Override
+    public void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = getSharedPreferences("DawriData", MODE_PRIVATE);
+        load();
+        home();
     }
 
     void setup(String title) {
-        ScrollView sc = new ScrollView(this);
-        root = new LinearLayout(this);
-        root.setOrientation(1);
-        root.setPadding(18,25,18,25);
-        root.setBackgroundColor(navy);
-        sc.addView(root);
-        setContentView(sc);
-        root.addView(label(title,25,Color.WHITE));
+        ScrollView scroll = new ScrollView(this);
+        layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(25, 25, 25, 25);
+        layout.setBackgroundColor(navy);
+        scroll.addView(layout);
+        setContentView(scroll);
+
+        TextView heading = new TextView(this);
+        heading.setText(title);
+        heading.setTextColor(Color.WHITE);
+        heading.setTextSize(25);
+        heading.setGravity(Gravity.CENTER);
+        heading.setPadding(10, 25, 10, 25);
+        layout.addView(heading);
     }
 
-    void button(String s,Runnable r) {
-        TextView b=label(s,17,Color.WHITE);
-        b.setPadding(15,15,15,15);
-        b.setBackground(bg(green));
+    void button(String name, Runnable action) {
+        Button b = new Button(this);
+        b.setText(name);
+        b.setTextColor(Color.WHITE);
+        b.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(green)
+        );
         LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1,-2);
-        p.setMargins(0,7,0,7);
-        root.addView(b,p);
-        b.setOnClickListener(v -> r.run());
-    }
-
-    EditText field(String hint) {
-        EditText e=new EditText(this);
-        e.setHint(hint);
-        e.setTextColor(Color.WHITE);
-        e.setHintTextColor(Color.LTGRAY);
-        root.addView(e);
-        return e;
+            new LinearLayout.LayoutParams(-1, -2);
+        p.setMargins(0, 10, 0, 10);
+        layout.addView(b, p);
+        b.setOnClickListener(v -> action.run());
     }
 
     void home() {
         setup("⚽ دوري شهداء الوحدة");
-        button("👕 إدارة الفرق",()->manageTeams());
-        button("🧑 إدارة اللاعبين",()->managePlayers());
+        button("👕 إدارة الفرق", () -> manageTeams());
+        button("🧑 إدارة اللاعبين", () -> managePlayers());
     }
 
     void manageTeams() {
         setup("إدارة الفرق");
-        EditText name=field("اسم الفريق");
 
-        button("إضافة الفريق",()->{
-            String n=name.getText().toString().trim();
-            if(n.isEmpty()) return;
-            if(!teams.contains(n)) {
+        EditText name = new EditText(this);
+        name.setHint("اكتب اسم الفريق");
+        name.setTextColor(Color.WHITE);
+        name.setHintTextColor(Color.LTGRAY);
+        layout.addView(name);
+
+        button("إضافة فريق", () -> {
+            String n = name.getText().toString().trim();
+            if (!n.isEmpty()) {
                 teams.add(n);
                 save();
                 manageTeams();
             }
         });
 
-        for(int i=0;i<teams.size();i++) {
-            final int x=i;
-            root.addView(label("⚽ "+teams.get(i),18,Color.WHITE));
-            button("حذف الفريق",()->{
-                teams.remove(x);
+        for (int i = 0; i < teams.size(); i++) {
+            final int index = i;
+            button("❌ حذف: " + teams.get(i), () -> {
+                teams.remove(index);
                 save();
                 manageTeams();
             });
         }
-        button("الرئيسية",()->home());
+
+        button("العودة للرئيسية", () -> home());
     }
 
     void managePlayers() {
         setup("إدارة اللاعبين");
 
-        EditText name=field("اسم اللاعب");
-        EditText number=field("رقم القميص");
+        EditText playerName = new EditText(this);
+        playerName.setHint("اسم اللاعب");
+        playerName.setTextColor(Color.WHITE);
+        playerName.setHintTextColor(Color.LTGRAY);
+        layout.addView(playerName);
+
+        EditText number = new EditText(this);
+        number.setHint("رقم القميص");
         number.setInputType(2);
+        number.setTextColor(Color.WHITE);
+        number.setHintTextColor(Color.LTGRAY);
+        layout.addView(number);
 
-        Spinner team=new Spinner(this);
-        team.setAdapter(new ArrayAdapter<String>(
-            this,android.R.layout.simple_spinner_dropdown_item,
-            teams.toArray(new String[0])));
-        root.addView(team);
+        Spinner teamSpinner = new Spinner(this);
+        ArrayList<String> choices = new ArrayList<>(teams);
+        if (choices.isEmpty()) choices.add("أضف فريقًا أولًا");
 
-        button("إضافة اللاعب",()->{
-            if(name.length()==0 || number.length()==0 ||
-                teams.isEmpty()) {
-                Toast.makeText(this,"أكمل البيانات وأضف فريقاً أولاً",
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+            this, android.R.layout.simple_spinner_item, choices
+        );
+        adapter.setDropDownViewResource(
+            android.R.layout.simple_spinner_dropdown_item
+        );
+        teamSpinner.setAdapter(adapter);
+        layout.addView(teamSpinner);
+
+        button("إضافة لاعب", () -> {
+            String n = playerName.getText().toString().trim();
+            String num = number.getText().toString().trim();
+
+            if (n.isEmpty() || num.isEmpty() || teams.isEmpty()) {
+                Toast.makeText(this,
+                    "أدخل الاسم والرقم وأضف فريقًا أولًا",
                     Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            String p=name.getText()+" | رقم "+
-                number.getText()+" | "+team.getSelectedItem();
-
-            players.add(p);
+            String team = teamSpinner.getSelectedItem().toString();
+            players.add(n + " - رقم " + num + " - " + team);
             save();
             managePlayers();
         });
 
-        root.addView(label("قائمة اللاعبين",20,Color.WHITE));
-
-        for(int i=0;i<players.size();i++) {
-            final int x=i;
-            root.addView(label(players.get(i),17,Color.WHITE));
-            button("حذف اللاعب",()->{
-                players.remove(x);
+        for (int i = 0; i < players.size(); i++) {
+            final int index = i;
+            button("❌ حذف: " + players.get(i), () -> {
+                players.remove(index);
                 save();
                 managePlayers();
             });
         }
 
-        button("الرئيسية",()->home());
+        button("العودة للرئيسية", () -> home());
     }
 
     void save() {
-        StringBuilder t=new StringBuilder();
-        for(String s:teams) t.append(s).append("|");
-
-        StringBuilder p=new StringBuilder();
-        for(String s:players) p.append(s).append("|");
-
-        getSharedPreferences("league",0).edit()
-            .putString("teams",t.toString())
-            .putString("players",p.toString()).apply();
+        prefs.edit()
+            .putString("teams", android.text.TextUtils.join("~", teams))
+            .putString("players", android.text.TextUtils.join("~", players))
+            .apply();
     }
 
     void load() {
-        String t=getSharedPreferences("league",0)
-            .getString("teams","");
-        String p=getSharedPreferences("league",0)
-            .getString("players","");
+        String t = prefs.getString("teams", "");
+        String p = prefs.getString("players", "");
 
-        if(!t.isEmpty())
-            for(String s:t.split("\\|"))
-                if(!s.isEmpty()) teams.add(s);
+        if (!t.isEmpty())
+            teams.addAll(Arrays.asList(t.split("~")));
 
-        if(!p.isEmpty())
-            for(String s:p.split("\\|"))
-                if(!s.isEmpty()) players.add(s);
-    }
-
-    @Override
-    public void onCreate(Bundle b) {
-        super.onCreate(b);
-        load();
-        home();
+        if (!p.isEmpty())
+            players.addAll(Arrays.asList(p.split("~")));
     }
 }
