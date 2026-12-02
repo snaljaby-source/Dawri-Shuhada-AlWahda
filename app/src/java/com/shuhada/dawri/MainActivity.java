@@ -3,185 +3,174 @@ package com.shuhada.dawri;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.graphics.Typeface;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
-import android.graphics.Color;
+import java.util.ArrayList;
 
 public class MainActivity extends Activity {
 
-    LinearLayout layout;
+    LinearLayout root;
+    ArrayList<String> teams = new ArrayList<>();
+    ArrayList<String> players = new ArrayList<>();
+    int navy = Color.rgb(13,23,43);
+    int green = Color.rgb(0,190,125);
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        showHome();
+    GradientDrawable bg(int color) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(20);
+        return d;
+    }
+
+    TextView label(String s,int size,int color) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setGravity(Gravity.CENTER);
+        return t;
     }
 
     void setup(String title) {
-        ScrollView scroll = new ScrollView(this);
-        layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(24, 35, 24, 30);
-        layout.setGravity(Gravity.CENTER_HORIZONTAL);
-        layout.setBackgroundColor(Color.rgb(245, 247, 250));
-        scroll.addView(layout);
-        setContentView(scroll);
-
-        TextView heading = new TextView(this);
-        heading.setText(title);
-        heading.setTextSize(25);
-        heading.setTypeface(null, Typeface.BOLD);
-        heading.setTextColor(Color.rgb(20, 65, 105));
-        heading.setGravity(Gravity.CENTER);
-        layout.addView(heading);
+        ScrollView sc = new ScrollView(this);
+        root = new LinearLayout(this);
+        root.setOrientation(1);
+        root.setPadding(18,25,18,25);
+        root.setBackgroundColor(navy);
+        sc.addView(root);
+        setContentView(sc);
+        root.addView(label(title,25,Color.WHITE));
     }
 
-    void addButton(String text, Runnable action) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextSize(18);
-        layout.addView(b);
-        b.setOnClickListener(v -> action.run());
+    void button(String s,Runnable r) {
+        TextView b=label(s,17,Color.WHITE);
+        b.setPadding(15,15,15,15);
+        b.setBackground(bg(green));
+        LinearLayout.LayoutParams p =
+            new LinearLayout.LayoutParams(-1,-2);
+        p.setMargins(0,7,0,7);
+        root.addView(b,p);
+        b.setOnClickListener(v -> r.run());
     }
 
-    void showHome() {
-        setup("دوري شهداء الوحدة");
-        addButton("حساب المدير", () -> showManager());
-        addButton("حساب الحكم", () -> showReferee());
-        addButton("عن الدوري", () -> showAbout());
+    EditText field(String hint) {
+        EditText e=new EditText(this);
+        e.setHint(hint);
+        e.setTextColor(Color.WHITE);
+        e.setHintTextColor(Color.LTGRAY);
+        root.addView(e);
+        return e;
     }
 
-    void showManager() {
-        setup("لوحة تحكم المدير");
-        addButton("إدارة المباريات", () -> showMatches());
-        addButton("تسجيل نتيجة مباراة", () -> showResult());
-        addButton("تسجيل البطاقات", () -> showCards());
-        addButton("العودة للرئيسية", () -> showHome());
+    void home() {
+        setup("⚽ دوري شهداء الوحدة");
+        button("👕 إدارة الفرق",()->manageTeams());
+        button("🧑 إدارة اللاعبين",()->managePlayers());
     }
 
-    void showReferee() {
-        setup("حساب الحكم");
-        addButton("تسجيل نتيجة مباراة", () -> showResult());
-        addButton("تسجيل البطاقات", () -> showCards());
-        addButton("العودة للرئيسية", () -> showHome());
+    void manageTeams() {
+        setup("إدارة الفرق");
+        EditText name=field("اسم الفريق");
+
+        button("إضافة الفريق",()->{
+            String n=name.getText().toString().trim();
+            if(n.isEmpty()) return;
+            if(!teams.contains(n)) {
+                teams.add(n);
+                save();
+                manageTeams();
+            }
+        });
+
+        for(int i=0;i<teams.size();i++) {
+            final int x=i;
+            root.addView(label("⚽ "+teams.get(i),18,Color.WHITE));
+            button("حذف الفريق",()->{
+                teams.remove(x);
+                save();
+                manageTeams();
+            });
+        }
+        button("الرئيسية",()->home());
     }
 
-    void showMatches() {
-        setup("إدارة المباريات");
-        addButton("تسجيل نتيجة مباراة", () -> showResult());
-        addButton("تسجيل البطاقات", () -> showCards());
-        addButton("العودة", () -> showManager());
-    }
+    void managePlayers() {
+        setup("إدارة اللاعبين");
 
-    void showResult() {
-        setup("تسجيل نتيجة المباراة");
+        EditText name=field("اسم اللاعب");
+        EditText number=field("رقم القميص");
+        number.setInputType(2);
 
-        EditText team1 = new EditText(this);
-        team1.setHint("اسم الفريق الأول");
-        layout.addView(team1);
+        Spinner team=new Spinner(this);
+        team.setAdapter(new ArrayAdapter<String>(
+            this,android.R.layout.simple_spinner_dropdown_item,
+            teams.toArray(new String[0])));
+        root.addView(team);
 
-        EditText score1 = new EditText(this);
-        score1.setHint("أهداف الفريق الأول");
-        score1.setInputType(2);
-        layout.addView(score1);
-
-        EditText team2 = new EditText(this);
-        team2.setHint("اسم الفريق الثاني");
-        layout.addView(team2);
-
-        EditText score2 = new EditText(this);
-        score2.setHint("أهداف الفريق الثاني");
-        score2.setInputType(2);
-        layout.addView(score2);
-
-        addButton("حفظ النتيجة", () -> {
-            String result = team1.getText().toString() + "  " +
-                score1.getText().toString() + " - " +
-                score2.getText().toString() + "  " +
-                team2.getText().toString();
-
-            if (team1.getText().length() == 0 ||
-                team2.getText().length() == 0 ||
-                score1.getText().length() == 0 ||
-                score2.getText().length() == 0) {
-                Toast.makeText(this, "أكمل جميع البيانات", Toast.LENGTH_SHORT).show();
+        button("إضافة اللاعب",()->{
+            if(name.length()==0 || number.length()==0 ||
+                teams.isEmpty()) {
+                Toast.makeText(this,"أكمل البيانات وأضف فريقاً أولاً",
+                    Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            getSharedPreferences("league", MODE_PRIVATE)
-                .edit().putString("last_result", result).apply();
+            String p=name.getText()+" | رقم "+
+                number.getText()+" | "+team.getSelectedItem();
 
-            Toast.makeText(this, "تم حفظ النتيجة على الهاتف", Toast.LENGTH_LONG).show();
+            players.add(p);
+            save();
+            managePlayers();
         });
 
-        addButton("عرض آخر نتيجة محفوظة", () -> {
-            String result = getSharedPreferences("league", MODE_PRIVATE)
-                .getString("last_result", "لا توجد نتيجة محفوظة");
-            new android.app.AlertDialog.Builder(this)
-                .setTitle("آخر نتيجة")
-                .setMessage(result)
-                .setPositiveButton("موافق", null)
-                .show();
-        });
+        root.addView(label("قائمة اللاعبين",20,Color.WHITE));
 
-        addButton("العودة", () -> showHome());
+        for(int i=0;i<players.size();i++) {
+            final int x=i;
+            root.addView(label(players.get(i),17,Color.WHITE));
+            button("حذف اللاعب",()->{
+                players.remove(x);
+                save();
+                managePlayers();
+            });
+        }
+
+        button("الرئيسية",()->home());
     }
 
-    void showCards() {
-        setup("تسجيل البطاقات");
+    void save() {
+        StringBuilder t=new StringBuilder();
+        for(String s:teams) t.append(s).append("|");
 
-        EditText player = new EditText(this);
-        player.setHint("اسم اللاعب");
-        layout.addView(player);
+        StringBuilder p=new StringBuilder();
+        for(String s:players) p.append(s).append("|");
 
-        EditText team = new EditText(this);
-        team.setHint("اسم الفريق");
-        layout.addView(team);
-
-        String[] types = {"صفراء", "حمراء"};
-        Spinner spinner = new Spinner(this);
-        spinner.setAdapter(new ArrayAdapter<String>(
-            this, android.R.layout.simple_spinner_dropdown_item, types));
-        layout.addView(spinner);
-
-        addButton("حفظ البطاقة", () -> {
-            if (player.getText().length() == 0 ||
-                team.getText().length() == 0) {
-                Toast.makeText(this, "أدخل اسم اللاعب والفريق", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            String card = player.getText().toString() + " - " +
-                team.getText().toString() + " - " +
-                spinner.getSelectedItem().toString();
-
-            getSharedPreferences("league", MODE_PRIVATE)
-                .edit().putString("last_card", card).apply();
-
-            Toast.makeText(this, "تم حفظ البطاقة على الهاتف", Toast.LENGTH_LONG).show();
-        });
-
-        addButton("عرض آخر بطاقة محفوظة", () -> {
-            String card = getSharedPreferences("league", MODE_PRIVATE)
-                .getString("last_card", "لا توجد بطاقة محفوظة");
-            new android.app.AlertDialog.Builder(this)
-                .setTitle("آخر بطاقة")
-                .setMessage(card)
-                .setPositiveButton("موافق", null)
-                .show();
-        });
-
-        addButton("العودة", () -> showHome());
+        getSharedPreferences("league",0).edit()
+            .putString("teams",t.toString())
+            .putString("players",p.toString()).apply();
     }
 
-    void showAbout() {
-        setup("عن الدوري");
-        TextView info = new TextView(this);
-        info.setText("دوري شهداء الوحدة الرياضي\nالنسخة الثالثة\n1448هـ - 2026/2027");
-        info.setTextSize(20);
-        info.setGravity(Gravity.CENTER);
-        layout.addView(info);
-        addButton("العودة", () -> showHome());
+    void load() {
+        String t=getSharedPreferences("league",0)
+            .getString("teams","");
+        String p=getSharedPreferences("league",0)
+            .getString("players","");
+
+        if(!t.isEmpty())
+            for(String s:t.split("\\|"))
+                if(!s.isEmpty()) teams.add(s);
+
+        if(!p.isEmpty())
+            for(String s:p.split("\\|"))
+                if(!s.isEmpty()) players.add(s);
+    }
+
+    @Override
+    public void onCreate(Bundle b) {
+        super.onCreate(b);
+        load();
+        home();
     }
 }
