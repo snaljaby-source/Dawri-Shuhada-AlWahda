@@ -1,0 +1,9 @@
+طريقة استخراج APK من الهاتف فقط عبر GitHub Actions:
+1) افتح github.com من المتصفح وسجّل الدخول أو أنشئ حسابًا.
+2) اضغط + ثم New repository، وسمّه Dawri-Shuhada، واجعله Public أو Private ثم Create repository.
+3) ارفع محتويات مجلد Dawri_Shuhada_AlWahda إلى جذر المستودع (لا ترفع المجلد الأب نفسه). تأكد أن build.gradle و settings.gradle و app/ و .github/ في الجذر.
+4) افتح تبويب Actions. إذا طلب تفعيل Actions فوافق.
+5) اختر Build Android APK ثم Run workflow ثم Run workflow.
+6) انتظر حتى يكتمل البناء بنجاح. افتح عملية البناء الناجحة، وانزل إلى Artifacts، واضغط Dawri-Shuhada-APK لتنزيل ملف ZIP.
+7) افتح ZIP في الهاتف واستخرج app-debug.apk، ثم اضغط APK وثبّته. قد يطلب أندرويد السماح بالتثبيت من هذا المصدر.
+ملاحظة: هذه نسخة Debug للتجربة والتثبيت، وليست نسخة متجر موقعة للنشر. لا تشارك رموز الدخول التجريبية على أنها حماية حقيقية.
