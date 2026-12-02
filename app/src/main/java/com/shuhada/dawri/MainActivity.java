@@ -7,203 +7,128 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.widget.*;
-import android.view.View;
+import java.util.ArrayList;
 
 public class MainActivity extends Activity {
-
     LinearLayout root;
-    int navy = Color.rgb(13, 23, 43);
-    int panel = Color.rgb(25, 39, 62);
-    int green = Color.rgb(0, 190, 125);
-    int white = Color.WHITE;
-    int gray = Color.rgb(165, 178, 197);
+    ArrayList<String> teams = new ArrayList<>();
+    int navy = Color.rgb(13,23,43);
+    int green = Color.rgb(0,190,125);
 
-    GradientDrawable bg(int color, int radius) {
+    GradientDrawable bg(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(radius);
+        d.setCornerRadius(22);
         return d;
     }
 
-    TextView label(String s, int size, int color, boolean bold) {
+    TextView label(String s, int size, int color) {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(size);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
-        if (bold) t.setTypeface(null, Typeface.BOLD);
         return t;
     }
 
-    void space(int h) {
-        View v = new View(this);
-        root.addView(v, new LinearLayout.LayoutParams(1, h));
-    }
-
     void setup(String title) {
-        ScrollView scroll = new ScrollView(this);
+        ScrollView sc = new ScrollView(this);
         root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(15, 20, 15, 20);
+        root.setOrientation(1);
+        root.setPadding(18,25,18,25);
         root.setBackgroundColor(navy);
-        scroll.addView(root);
-        setContentView(scroll);
-
-        root.addView(label(title, 24, white, true));
+        sc.addView(root);
+        setContentView(sc);
+        TextView h = label(title,25,Color.WHITE);
+        h.setTypeface(null,Typeface.BOLD);
+        root.addView(h);
     }
 
     void button(String s, Runnable r) {
-        TextView b = label(s, 16, white, true);
-        b.setPadding(15, 15, 15, 15);
-        b.setBackground(bg(panel, 18));
+        TextView b = label(s,17,Color.WHITE);
+        b.setPadding(15,16,15,16);
+        b.setBackground(bg(green));
         LinearLayout.LayoutParams p =
-            new LinearLayout.LayoutParams(-1, -2);
-        p.setMargins(0, 5, 0, 5);
-        root.addView(b, p);
+            new LinearLayout.LayoutParams(-1,-2);
+        p.setMargins(0,8,0,8);
+        root.addView(b,p);
         b.setOnClickListener(v -> r.run());
-    }
-
-    void section(String s) {
-        space(18);
-        root.addView(label(s, 20, green, true));
-        space(8);
     }
 
     void home() {
         setup("⚽ دوري شهداء الوحدة");
-
-        space(10);
-        TextView banner = label(
-            "النسخة الثالثة\n1448هـ - 2026/2027\nمتعة المنافسة تبدأ هنا",
-            20, white, true);
-        banner.setPadding(15, 30, 15, 30);
-        banner.setBackground(bg(green, 22));
-        root.addView(banner);
-
-        section("المباريات");
-
-        button("📅 جدول المباريات", () -> matches());
-        button("🔴 المباريات المباشرة", () -> live());
-        button("🏁 النتائج السابقة", () -> results());
-
-        section("ترتيب وإحصائيات");
-
-        button("🏆 ترتيب الفرق", () -> standings());
-        button("🥇 الهدافون", () -> scorers());
-        button("🟨 البطاقات", () -> cards());
-
-        section("الأقسام");
-
-        button("👕 الفرق واللاعبون", () -> teams());
-        button("👨‍💼 إدارة الدوري", () -> manager());
-        button("🧑‍⚖️ حساب الحكم", () -> referee());
-
-        space(20);
-        root.addView(label("دوري شهداء الوحدة الرياضي",
-            13, gray, false));
+        root.addView(label("إدارة الدوري والفرق",18,Color.WHITE));
+        button("👕 إدارة الفرق", () -> manageTeams());
     }
 
-    void page(String title, String message) {
-        setup(title);
-        space(25);
-        root.addView(label(message, 18, white, true));
-        space(25);
-        button("العودة للرئيسية", () -> home());
-    }
+    void manageTeams() {
+        setup("إدارة الفرق");
 
-    void matches() {
-        page("📅 جدول المباريات",
-            "لا توجد مباريات مجدولة حالياً");
-    }
+        EditText name = new EditText(this);
+        name.setHint("اكتب اسم الفريق");
+        name.setTextColor(Color.WHITE);
+        name.setHintTextColor(Color.LTGRAY);
+        root.addView(name);
 
-    void live() {
-        page("🔴 مباشر",
-            "لا توجد مباريات مباشرة حالياً");
-    }
-
-    void results() {
-        page("🏁 النتائج",
-            getSharedPreferences("league", 0)
-            .getString("last_result", "لا توجد نتائج محفوظة"));
-    }
-
-    void standings() {
-        page("🏆 ترتيب الفرق",
-            "سيظهر ترتيب الفرق ونقاطها هنا");
-    }
-
-    void scorers() {
-        page("🥇 الهدافون",
-            "قائمة هدافي الدوري");
-    }
-
-    void cards() {
-        page("🟨 البطاقات",
-            "سجل البطاقات الصفراء والحمراء");
-    }
-
-    void teams() {
-        page("👕 الفرق واللاعبون",
-            "إدارة الفرق وقوائم اللاعبين");
-    }
-
-    void manager() {
-        setup("لوحة إدارة الدوري");
-        button("تسجيل نتيجة مباراة", () -> result());
-        button("العودة", () -> home());
-    }
-
-    void referee() {
-        setup("حساب الحكم");
-        button("تسجيل نتيجة مباراة", () -> result());
-        button("العودة", () -> home());
-    }
-
-    void result() {
-        setup("تسجيل نتيجة مباراة");
-
-        EditText a = new EditText(this);
-        a.setHint("الفريق الأول");
-        root.addView(a);
-
-        EditText x = new EditText(this);
-        x.setHint("أهداف الفريق الأول");
-        x.setInputType(2);
-        root.addView(x);
-
-        EditText b = new EditText(this);
-        b.setHint("الفريق الثاني");
-        root.addView(b);
-
-        EditText y = new EditText(this);
-        y.setHint("أهداف الفريق الثاني");
-        y.setInputType(2);
-        root.addView(y);
-
-        button("حفظ النتيجة", () -> {
-            if (a.length() == 0 || b.length() == 0 ||
-                x.length() == 0 || y.length() == 0) {
-                Toast.makeText(this, "أكمل البيانات",
-                    Toast.LENGTH_SHORT).show();
+        button("➕ إضافة الفريق", () -> {
+            String n = name.getText().toString().trim();
+            if(n.isEmpty()) {
+                Toast.makeText(this,"اكتب اسم الفريق",0).show();
                 return;
             }
-
-            String r = a.getText() + " " + x.getText() +
-                " - " + y.getText() + " " + b.getText();
-
-            getSharedPreferences("league", 0).edit()
-                .putString("last_result", r).apply();
-
-            Toast.makeText(this, "تم حفظ النتيجة",
-                Toast.LENGTH_LONG).show();
+            if(teams.contains(n)) {
+                Toast.makeText(this,"الفريق موجود مسبقاً",0).show();
+                return;
+            }
+            teams.add(n);
+            save();
+            name.setText("");
+            Toast.makeText(this,"تمت إضافة الفريق",0).show();
+            manageTeams();
         });
 
-        button("العودة", () -> home());
+        root.addView(label("قائمة الفرق",21,Color.WHITE));
+
+        for(int i=0;i<teams.size();i++) {
+            final int index=i;
+            TextView item=label("⚽ "+teams.get(i),18,Color.WHITE);
+            item.setPadding(12,15,12,15);
+            item.setBackground(bg(Color.rgb(25,39,62)));
+            root.addView(item);
+
+            button("حذف "+teams.get(i), () -> {
+                teams.remove(index);
+                save();
+                manageTeams();
+            });
+        }
+
+        button("العودة للرئيسية",() -> home());
+    }
+
+    void save() {
+        StringBuilder data = new StringBuilder();
+        for(String s:teams) {
+            data.append(s.replace("|","")).append("|");
+        }
+        getSharedPreferences("league",0).edit()
+            .putString("teams",data.toString()).apply();
+    }
+
+    void load() {
+        String data=getSharedPreferences("league",0)
+            .getString("teams","");
+        if(!data.isEmpty()) {
+            for(String s:data.split("\\|")) {
+                if(!s.isEmpty()) teams.add(s);
+            }
+        }
     }
 
     @Override
-    public void onCreate(Bundle state) {
-        super.onCreate(state);
+    public void onCreate(Bundle b) {
+        super.onCreate(b);
+        load();
         home();
     }
 }
