@@ -28,10 +28,12 @@ public class MainActivity extends Activity {
 
     void setup(String title) {
         ScrollView scroll = new ScrollView(this);
+
         layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(25, 25, 25, 25);
         layout.setBackgroundColor(navy);
+
         scroll.addView(layout);
         setContentView(scroll);
 
@@ -41,6 +43,7 @@ public class MainActivity extends Activity {
         heading.setTextSize(25);
         heading.setGravity(Gravity.CENTER);
         heading.setPadding(10, 25, 10, 25);
+
         layout.addView(heading);
     }
 
@@ -51,16 +54,28 @@ public class MainActivity extends Activity {
         b.setBackgroundTintList(
             android.content.res.ColorStateList.valueOf(green)
         );
+
         LinearLayout.LayoutParams p =
             new LinearLayout.LayoutParams(-1, -2);
+
         p.setMargins(0, 10, 0, 10);
         layout.addView(b, p);
+
         b.setOnClickListener(v -> action.run());
     }
 
     void home() {
         setup("⚽ دوري شهداء الوحدة");
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("إدارة البطولة");
+        subtitle.setTextColor(Color.WHITE);
+        subtitle.setTextSize(18);
+        subtitle.setGravity(Gravity.CENTER);
+        layout.addView(subtitle);
+
         button("👕 إدارة الفرق", () -> manageTeams());
+
         button("🧑 إدارة اللاعبين", () -> managePlayers());
     }
 
@@ -75,6 +90,7 @@ public class MainActivity extends Activity {
 
         button("إضافة فريق", () -> {
             String n = name.getText().toString().trim();
+
             if (!n.isEmpty()) {
                 teams.add(n);
                 save();
@@ -84,6 +100,7 @@ public class MainActivity extends Activity {
 
         for (int i = 0; i < teams.size(); i++) {
             final int index = i;
+
             button("❌ حذف: " + teams.get(i), () -> {
                 teams.remove(index);
                 save();
@@ -111,15 +128,23 @@ public class MainActivity extends Activity {
         layout.addView(number);
 
         Spinner teamSpinner = new Spinner(this);
+
         ArrayList<String> choices = new ArrayList<>(teams);
-        if (choices.isEmpty()) choices.add("أضف فريقًا أولًا");
+
+        if (choices.isEmpty()) {
+            choices.add("أضف فريقًا أولًا");
+        }
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
-            this, android.R.layout.simple_spinner_item, choices
+            this,
+            android.R.layout.simple_spinner_item,
+            choices
         );
+
         adapter.setDropDownViewResource(
             android.R.layout.simple_spinner_dropdown_item
         );
+
         teamSpinner.setAdapter(adapter);
         layout.addView(teamSpinner);
 
@@ -128,20 +153,25 @@ public class MainActivity extends Activity {
             String num = number.getText().toString().trim();
 
             if (n.isEmpty() || num.isEmpty() || teams.isEmpty()) {
-                Toast.makeText(this,
+                Toast.makeText(
+                    this,
                     "أدخل الاسم والرقم وأضف فريقًا أولًا",
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_SHORT
+                ).show();
                 return;
             }
 
             String team = teamSpinner.getSelectedItem().toString();
+
             players.add(n + " - رقم " + num + " - " + team);
+
             save();
             managePlayers();
         });
 
         for (int i = 0; i < players.size(); i++) {
             final int index = i;
+
             button("❌ حذف: " + players.get(i), () -> {
                 players.remove(index);
                 save();
@@ -163,10 +193,12 @@ public class MainActivity extends Activity {
         String t = prefs.getString("teams", "");
         String p = prefs.getString("players", "");
 
-        if (!t.isEmpty())
+        if (!t.isEmpty()) {
             teams.addAll(Arrays.asList(t.split("~")));
+        }
 
-        if (!p.isEmpty())
+        if (!p.isEmpty()) {
             players.addAll(Arrays.asList(p.split("~")));
+        }
     }
 }
